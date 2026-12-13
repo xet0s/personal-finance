@@ -5,27 +5,40 @@ namespace App\Services;
 use App\Models\Transaction;
 use Illuminate\Support\Collection;
 
+/**
+ * Service class encapsulating financial calculations and statistical reporting
+ * for the Personal Finance Tracking Application.
+ */
 class FinanceService
 {
+    /**
+     * Calculate the total income for a specific user.
+     */
     public function getTotalIncome(int $userId): float
     {
         return (float) Transaction::where('user_id', $userId)
             ->where('type', 'income')
             ->sum('amount');
     }
-
+    /**
+     * Calculate the total expenses for a specific user.
+     */
     public function getTotalExpense(int $userId): float
     {
         return (float) Transaction::where('user_id', $userId)
             ->where('type', 'expense')
             ->sum('amount');
     }
-
+    /**
+     * Compute the real net balance (Total Income - Total Expenses).
+     */
     public function getRealBalance(int $userId): float
     {
         return $this->getTotalIncome($userId) - $this->getTotalExpense($userId);
     }
-
+    /**
+     * Retrieve all user transactions within a selected date range.
+     */     
     public function getPeriodReport(int $userId, string $startDate, string $endDate): Collection
     {
         return Transaction::with('category')
@@ -34,7 +47,9 @@ class FinanceService
             ->orderByDesc('transaction_date')
             ->get();
     }
-
+    /**
+     * Group transactions by category and compute totals and counts for a given period.
+     */
     public function getCategorySummary(int $userId, string $startDate, string $endDate): Collection
     {
         return Transaction::with('category')
@@ -44,7 +59,9 @@ class FinanceService
             ->groupBy('category_id', 'type')
             ->get();
     }
-
+    /**
+     * Compute minimum, maximum, and average statistics for both expenses and income.
+     */
     public function getStats(int $userId, string $startDate, string $endDate): array
     {
         $query = Transaction::where('user_id', $userId)
